@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - Kalurahan Rejosari</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <script>
+       const firebaseConfig = {
+            apiKey: "AIzaSyCuiKvdV9Dqs319chbX8D9V70x9FtY3wAQ",
+            authDomain: "pelayanan-rejosari-31e29.firebaseapp.com",
+            projectId: "pelayanan-rejosari-31e29",
+            storageBucket: "pelayanan-rejosari-31e29.firebasestorage.app",
+            messagingSenderId: "15386317697",
+            appId: "1:15386317697:web:58a26a229fc913eed00e80",
+            measurementId: "G-FWRT9GQF73"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+    </script>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        @media print {
+            body * { visibility: hidden; }
+            #printArea, #printArea * { visibility: visible; }
+            #printArea { position:absolute; left:0; top:0; width:100%; padding:15mm 20mm; }
+        }
+        .berkas-thumb { width:60px; height:60px; object-fit:cover; border-radius:8px; cursor:pointer; border:2px solid #e2e8f0; transition:all .2s; }
+        .berkas-thumb:hover { border-color:#3b82f6; transform:scale(1.05); }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900">
+
+    <!-- LOGIN -->
+    <div id="loginScreen" class="min-h-screen bg-slate-900 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl p-8 max-w-sm w-full">
+            <div class="text-center mb-6">
+                <img src="https://z-cdn-media.chatglm.cn/files/a9417ebd-9d42-4c50-b3cc-97fc267724c5.jpg?auth_key=1881940447-e9a07d5a3f354eb9bef3f3b8bce32676-0-fa1c43cbd26cccead3479d166d06a894" alt="Logo" class="w-20 h-20 mx-auto object-contain rounded-xl mb-4 shadow">
+                <h2 class="text-xl font-bold">Login Admin</h2>
+                <p class="text-sm text-slate-500">Kalurahan Rejosari</p>
+            </div>
+            <form onsubmit="loginAdmin(event)" class="space-y-4">
+                <div><label class="block text-xs font-medium text-slate-600 mb-1">Username</label><input type="text" id="adminUser" required class="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"></div>
+                <div><label class="block text-xs font-medium text-slate-600 mb-1">Password</label><input type="password" id="adminPass" required class="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"></div>
+                <div id="loginError" class="text-xs text-red-500 hidden">Username atau password salah!</div>
+                <button type="submit" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-medium py-3 rounded-xl transition-all">Masuk</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboardScreen" class="hidden">
+        <nav class="bg-white border-b border-slate-200 sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <img src="https://z-cdn-media.chatglm.cn/files/a9417ebd-9d42-4c50-b3cc-97fc267724c5.jpg?auth_key=1881940447-e9a07d5a3f354eb9bef3f3b8bce32676-0-fa1c43cbd26cccead3479d166d06a894" alt="Logo" class="w-9 h-9 object-contain rounded-lg">
+                    <span class="font-bold text-sm">Panel Admin Kalurahan Rejosari</span>
+                </div>
+                <button onclick="logoutAdmin()" class="text-xs text-slate-500 hover:text-red-600 flex items-center gap-1"><i data-lucide="log-out" class="w-4 h-4"></i> Logout</button>
+            </div>
+        </nav>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500 mb-1">Menunggu</div><div class="text-2xl font-bold text-amber-600" id="statMenunggu">0</div></div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500 mb-1">Diproses</div><div class="text-2xl font-bold text-blue-600" id="statProses">0</div></div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500 mb-1">Selesai</div><div class="text-2xl font-bold text-green-600" id="statSelesai">0</div></div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500 mb-1">Ditolak</div><div class="text-2xl font-bold text-red-600" id="statDitolak">0</div></div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+                <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row justify-between gap-4">
+                    <h3 class="font-semibold text-lg">Daftar Pengajuan Masuk</h3>
+                    <div class="flex gap-2 flex-wrap">
+                        <button onclick="filterData('semua')" class="filter-btn text-xs px-3 py-1.5 rounded-lg bg-slate-900 text-white">Semua</button>
+                        <button onclick="filterData('menunggu')" class="filter-btn text-xs px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">Menunggu</button>
+                        <button onclick="filterData('proses')" class="filter-btn text-xs px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">Proses</button>
+                        <button onclick="filterData('selesai')" class="filter-btn text-xs px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">Selesai</button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="text-xs text-slate-500 uppercase bg-slate-50"><tr><th class="px-5 py-3">Pemohon</th><th class="px-5 py-3">Jenis Surat</th><th class="px-5 py-3">Tiket</th><th class="px-5 py-3">Berkas</th><th class="px-5 py-3">Status</th><th class="px-5 py-3 text-center">Aksi</th></tr></thead>
+                        <tbody id="tableBody" class="divide-y divide-slate-100"><tr><td colspan="6" class="px-5 py-10 text-center text-slate-400">Memuat data...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL AKSI -->
+    <div id="actionModal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4" onclick="if(event.target===this)closeActionModal()">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
+        <div class="relative bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="sticky top-0 bg-white border-b border-slate-100 p-5 flex items-center justify-between rounded-t-2xl z-10"><h3 class="text-lg font-semibold">Detail & Proses Pengajuan</h3><button onclick="closeActionModal()" class="p-2 hover:bg-slate-100 rounded-lg"><i data-lucide="x" class="w-5 h-5 text-slate-500"></i></button></div>
+            <div class="p-5 space-y-4" id="actionModalContent"></div>
+        </div>
+    </div>
+
+    <!-- MODAL PREVIEW BERKAS -->
+    <div id="berkasModal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4" onclick="if(event.target===this)closeBerkasModal()">
+        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+        <div class="relative bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-hidden">
+            <div class="sticky top-0 bg-slate-900 p-4 flex items-center justify-between z-10 rounded-t-2xl">
+                <span class="text-white font-medium text-sm" id="berkasModalTitle">Lihat Berkas</span>
+                <div class="flex items-center gap-2">
+                    <a id="berkasDownload" href="#" download class="text-white/80 hover:text-white text-xs flex items-center gap-1"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg> Download</a>
+                    <button onclick="closeBerkasModal()" class="text-white/80 hover:text-white p-1"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
+                </div>
+            </div>
+            <div class="bg-slate-100 flex items-center justify-center" style="min-height:400px; max-height:75vh; overflow:auto;">
+                <img id="berkasPreviewImg" src="" class="max-w-full max-h-full object-contain" style="display:none;">
+                <iframe id="berkasPreviewPdf" src="" class="w-full h-full" style="min-height:75vh; border:none; display:none;"></iframe>
+                <p id="berkasPreviewNone" class="text-slate-400 text-sm" style="display:none;">Preview tidak tersedia untuk tipe file ini. Gunakan tombol Download.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- AREA CETAK TERSEMBUNYI -->
+    <div id="printArea" style="display:none;font-family:'Times New Roman',serif;font-size:12pt;line-height:1.6;color:#000;"></div>
+
+    <script>
+        const ADMIN_USER = "admin";
+        const ADMIN_PASS = "rejosarijaya";
+        let currentFilter = 'semua';
+        let allData = {};
+
+        function loginAdmin(e) {
+            e.preventDefault();
+            if (document.getElementById('adminUser').value === ADMIN_USER && document.getElementById('adminPass').value === ADMIN_PASS) {
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('dashboardScreen').classList.remove('hidden');
+                listenToData();
+            } else { document.getElementById('loginError').classList.remove('hidden'); }
+        }
+
+        function logoutAdmin() {
+            document.getElementById('dashboardScreen').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('adminUser').value = '';
+            document.getElementById('adminPass').value = '';
+        }
+
+        function listenToData() {
+            db.ref('pengajuan').orderByChild('tanggal_ajuan').on('value', snap => {
+                allData = snap.val() || {};
+                updateStats(); renderTable();
+            });
+        }
+
+        function updateStats() {
+            let m=0,p=0,s=0,d=0;
+            Object.values(allData).forEach(i => { if(i.status==='menunggu')m++; else if(i.status==='proses')p++; else if(i.status==='selesai')s++; else if(i.status==='ditolak')d++; });
+            document.getElementById('statMenunggu').textContent=m;
+            document.getElementById('statProses').textContent=p;
+            document.getElementById('statSelesai').textContent=s;
+            document.getElementById('statDitolak').textContent=d;
+        }
+
+        function filterData(status) {
+            currentFilter = status;
+            document.querySelectorAll('.filter-btn').forEach(b => b.className='filter-btn text-xs px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200');
+            event.target.className='filter-btn text-xs px-3 py-1.5 rounded-lg bg-slate-900 text-white';
+            renderTable();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            let filtered = Object.entries(allData).reverse();
+            if(currentFilter !== 'semua') filtered = filtered.filter(([k,v]) => v.status === currentFilter);
+            if(!filtered.length) { tbody.innerHTML='<tr><td colspan="6" class="px-5 py-10 text-center text-slate-400">Tidak ada data.</td></tr>'; return; }
+            tbody.innerHTML = filtered.map(([k,d]) => {
+                const tgl = new Date(d.tanggal_ajuan).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+                const jmlBerkas = d.berkas ? d.berkas.length : 0;
+                const berkasIcon = jmlBerkas > 0 
+                    ? `<span class="inline-flex items-center gap-1 text-green-600"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>${jmlBerkas} file</span>`
+                    : `<span class="text-slate-400">-</span>`;
+                return `<tr class="hover:bg-slate-50 transition-colors">
+                    <td class="px-5 py-4"><div class="font-medium text-slate-800">${d.nama}</div><div class="text-xs text-slate-400">${d.nik} · ${tgl}</div></td>
+                    <td class="px-5 py-4 text-slate-600 text-xs">${d.jenis_surat}</td>
+                    <td class="px-5 py-4 font-mono text-xs text-slate-500">${d.tiket}</td>
+                    <td class="px-5 py-4 text-xs">${berkasIcon}</td>
+                    <td class="px-5 py-4"><span class="status-badge status-${d.status}">${d.status.charAt(0).toUpperCase()+d.status.slice(1)}</span></td>
+                    <td class="px-5 py-4 text-center">
+                        <button onclick="openActionModal('${k}')" class="bg-blue-50 text-blue-700 hover:bg-blue-100 text-xs font-medium px-3 py-1.5 rounded-lg transition-colors">Detail</button>
+                    </td></tr>`;
+            }).join('');
+        }
+
+        function openActionModal(key) {
+            const d = allData[key]; if(!d) return;
+            const tgl = new Date(d.tanggal_ajuan).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+
+            let berkasHTML = '';
+            if (d.berkas && d.berkas.length > 0) {
+                berkasHTML = `<div class="bg-blue-50 border border-blue-100 rounded-xl p-4">
+                    <h4 class="text-xs font-semibold text-blue-900 mb-3 flex items-center gap-1.5"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg> Berkas yang Diupload (${d.berkas.length} file) — Klik untuk memperbesar</h4>
+                    <div class="grid grid-cols-3 sm:grid-cols-4 gap-3">
+                        ${d.berkas.map((b,i) => {
+                            const isImage = b.data && b.data.startsWith('data:image');
+                            const thumbSrc = isImage ? b.data : '';
+                            const fallbackIcon = isImage ? '' : `<div class="w-full h-full flex items-center justify-center bg-white rounded-lg"><svg class="w-8 h-8 text-slate-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg></div>`;
+                            return `<div onclick="previewBerkas(${i},'${key}')" class="relative group cursor-pointer" title="${b.nama}">
+                                <div class="w-full aspect-square rounded-lg overflow-hidden bg-slate-100 border border-slate-200">
+                                    ${isImage ? `<img src="${thumbSrc}" class="w-full h-full object-cover">` : fallbackIcon}
+                                </div>
+                                <div class="text-[10px] text-slate-500 mt-1 truncate">${b.nama}</div>
+                                <div class="absolute inset-0 rounded-lg bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/></svg>
+                                </div>
+                            </div>`;
+                        }).join('')}
+                    </div>
+                </div>`;
+            } else {
+                berkasHTML = `<div class="bg-amber-50 border border-amber-100 rounded-xl p-4 text-xs text-amber-700 flex items-center gap-2"><svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg> Warga tidak mengupload berkas</div>`;
+            }
+
+            document.getElementById('actionModalContent').innerHTML = `
+                <div class="bg-slate-50 rounded-xl p-4 space-y-2 text-xs">
+                    <div class="grid grid-cols-2 gap-2">
+                        <div><span class="text-slate-400">NIK:</span> <span class="font-medium">${d.nik}</span></div>
+                        <div><span class="text-slate-400">No. KK:</span> <span class="font-medium">${d.kk}</span></div>
+                        <div class="col-span-2"><span class="text-slate-400">Nama:</span> <span class="font-medium">${d.nama}</span></div>
+                        <div><span class="text-slate-400">TTL:</span> <span class="font-medium">${d.tempat_lahir}, ${d.tgl_lahir}</span></div>
+                        <div><span class="text-slate-400">HP:</span> <span class="font-medium">${d.hp}</span></div>
+                        <div class="col-span-2"><span class="text-slate-400">Alamat:</span> <span class="font-medium">${d.alamat} RT ${d.rt}/RW ${d.rw}</span></div>
+                        <div class="col-span-2"><span class="text-slate-400">Jenis Surat:</span> <span class="font-bold text-blue-700">${d.jenis_surat}</span></div>
+                        <div class="col-span-2"><span class="text-slate-400">Tgl Pengajuan:</span> <span class="font-medium">${tgl}</span></div>
+                        ${d.keterangan?`<div class="col-span-2"><span class="text-slate-400">Ket. Warga:</span> <span class="font-medium">${d.keterangan}</span></div>`:''}
+                    </div>
+                </div>
+
+                ${berkasHTML}
+
+                <div class="border-t border-slate-100 pt-4 space-y-4">
+                    <div><label class="block text-xs font-medium text-slate-600 mb-1">Ubah Status:</label>
+                        <select id="newStatus" class="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                            <option value="menunggu" ${d.status==='menunggu'?'selected':''}>Menunggu Verifikasi</option>
+                            <option value="proses" ${d.status==='proses'?'selected':''}>Sedang Diproses</option>
+                            <option value="selesai" ${d.status==='selesai'?'selected':''}>Selesai (Siap Diambil)</option>
+                            <option value="ditolak" ${d.status==='ditolak'?'selected':''}>Ditolak</option>
+                        </select>
+                    </div>
+                    <div><label class="block text-xs font-medium text-slate-600 mb-1">Nomor Surat Resmi:</label>
+                        <input type="text" id="noSuratResmi" value="${d.no_surat_resmi||''}" placeholder="Contoh: 070/REJOSARI/VI/2025" class="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div><label class="block text-xs font-medium text-slate-600 mb-1">Catatan untuk Warga:</label>
+                        <textarea id="adminNote" rows="2" placeholder="Misal: Surat bisa diambil hari Senin..." class="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none resize-none">${d.catatan_admin||''}</textarea>
+                    </div>
+                    <div class="flex gap-3">
+                        <button onclick="updateStatus('${key}')" class="flex-1 bg-blue-900 hover:bg-blue-800 text-white font-medium py-3 rounded-xl transition-all text-sm">Simpan</button>
+                        <button onclick="previewSurat('${key}')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium py-3 rounded-xl transition-all text-sm flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            Preview Surat
+                        </button>
+                        <button onclick="updateStatus('${key}'); setTimeout(()=>cetakSurat('${key}'),500);" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-medium py-3 rounded-xl transition-all text-sm flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6z"/></svg>
+                            Simpan & Cetak
+                        </button>
+                    </div>
+                </div>`;
+
+            document.getElementById('actionModal').classList.remove('hidden');
+            document.getElementById('actionModal').classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeActionModal() { document.getElementById('actionModal').classList.add('hidden'); document.getElementById('actionModal').classList.remove('flex'); }
+
+        function previewBerkas(index, key) {
+            const d = allData[key];
+            const b = d.berkas[index];
+            if (!b || !b.data) { alert('Berkas tidak ditemukan'); return; }
+
+            document.getElementById('berkasModalTitle').textContent = b.nama;
+            document.getElementById('berkasDownload').href = b.data;
+            document.getElementById('berkasDownload').download = b.nama;
+
+            document.getElementById('berkasPreviewImg').style.display = 'none';
+            document.getElementById('berkasPreviewPdf').style.display = 'none';
+            document.getElementById('berkasPreviewNone').style.display = 'none';
+
+            if (b.data.startsWith('data:image')) {
+                document.getElementById('berkasPreviewImg').src = b.data;
+                document.getElementById('berkasPreviewImg').style.display = 'block';
+            } else if (b.data.startsWith('data:application/pdf')) {
+                document.getElementById('berkasPreviewPdf').src = b.data;
+                document.getElementById('berkasPreviewPdf').style.display = 'block';
+            } else {
+                document.getElementById('berkasPreviewNone').style.display = 'block';
+            }
+
+            document.getElementById('berkasModal').classList.remove('hidden');
+            document.getElementById('berkasModal').classList.add('flex');
+        }
+
+        function closeBerkasModal() {
+            document.getElementById('berkasModal').classList.add('hidden');
+            document.getElementById('berkasModal').classList.remove('flex');
+            document.getElementById('berkasPreviewPdf').src = '';
+        }
+
+        function updateStatus(key) {
+            db.ref('pengajuan/'+key).update({
+                status: document.getElementById('newStatus').value,
+                catatan_admin: document.getElementById('adminNote').value,
+                no_surat_resmi: document.getElementById('noSuratResmi').value,
+                tanggal_update: new Date().toISOString()
+            }).then(() => { closeActionModal(); alert('Status berhasil diperbarui!'); }).catch(e => alert('Gagal: '+e.message));
+        }
+
+        function generateSuratHTML(d) {
+            const tglLahir = new Date(d.tgl_lahir).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+            const tglHariIni = new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+            const noSurat = d.no_surat_resmi || "___________ / _________ / _________ / 2025";
+
+            let isiSurat = '';
+            if(d.jenis_surat.includes('Domisili')) {
+                isiSurat = `<p>Yang bertanda tangan di bawah ini, Lurah Kalurahan Rejosari, Kecamatan Semin, Kabupaten Gunungkidul, dengan ini menerangkan bahwa:</p>
+                <table style="margin-left:30px;margin-bottom:20px;border-collapse:collapse;">
+                    <tr><td style="padding:4px 0;width:150px;">Nama Lengkap</td><td style="padding:4px 10px;">:</td><td style="padding:4px 0;"><b>${d.nama}</b></td></tr>
+                    <tr><td style="padding:4px 0;">NIK</td><td style="padding:4px 10px;">:</td><td style="padding:4px 0;">${d.nik}</td></tr>
+                    <tr><td style="padding:4px 0;">Tempat/Tgl. Lahir</td><td style="padding:4px 10px;">:</td><td style="padding:4px 0;">${d.tempat_lahir}, ${tglLahir}</td></tr>
+                    <tr><td style="padding:4px 0;">Alamat</td><td style="padding:4px 10px;">:</td><td style="padding:4px 0;">${d.alamat} RT ${d.rt}/RW ${d.rw}</td></tr>
+                    <tr><td style="padding:4px 0;">No. KK</td><td style="padding:4px 10px;">:</td><td style="padding:4px 0;">${d.kk}</td></tr>
+                </table>
+                <p>Adalah benar warga masyarakat Kalurahan Rejosari yang berdomisili di alamat tersebut di atas. Surat keterangan ini dibuat untuk keperluan ${d.keterangan||'sebagaimana mestinya'}.</p>`;
+            } else if(d.jenis_surat.includes('Tidak Mampu')) {
+                isiSurat = `<p>Yang bertanda tangan di bawah ini, Lurah Kalurahan Rejosari, Kecamatan Semin, Kabupaten Gunungkidul, dengan ini menerangkan bahwa:</p>
+                <table style="margin-left:30px;margin-bottom:20px;border-collapse:collapse;">
+                    <tr><td style="padding:4px 0;width:150px;">Nama Lengkap</td><td style="padding:4px 10px;">:</td><td style="padding:4px 0;"><b>${d.nama}</b></td></tr>
+                    <tr><td style="padding:4px 0;">NIK</td><td style="padding:4px 10px;">:</td><td style="padding:4px 0;">${d.nik}</td></tr>
+                    <tr><td style="padding:4px 0;">Tempat/Tgl. Lahir</td><td style="padding:4px 10px;">:</td><td style="padding:4px 0;">${d.tempat_lahir}, ${tglLahir}</td></tr>
+                    <tr><td style="padding:4px 0;">Alamat</td><td style="padding:4px 10px;">:</td><td style="padding:4px 0;">${d.alamat} RT ${d.rt}/RW ${d.rw}</td></tr>
+                    <tr><td style="padding:4px 0;">Pekerjaan/Penghasilan</td><td style="padding:4px 10px;">:</td><td style="padding:4px 0;">${d.keterangan||'-'}</td></tr>
+                </table>
+                <p>Bahwa yang bersangkutan termasuk keluarga kurang mampu di wilayah Kalurahan Rejosari. Surat keterangan ini dibuat untuk keperluan administrasi.</p>`;
+            } else {
+                isiSurat = `<p>Yang bertanda tangan di bawah ini, Lurah Kalurahan Rejosari, Kecamatan Semin, Kabupaten Gunungkidul, dengan ini menerangkan bahwa:</p>
+                <table style="margin-left:30px;margin-bottom:20px;border-collapse:collapse;">
+                    <tr><td style="padding:4px 0;width:150px;">Nama Lengkap</td><td style="padding:4px 10px;">:</td><td style="padding:4px 0;"><b>${d.nama}</b></td></tr>
+                    <tr><td style="padding:4px 0;">NIK</td><td style="padding:4px 10px;">:</td><td style="padding:4px 0;">${d.nik}</td></tr>
+                    <tr><td style="padding:4px 0;">Tempat/Tgl. Lahir</td><td style="padding:4px 10px;">:</td><td style="padding:4px 0;">${d.tempat_lahir}, ${tglLahir}</td></tr>
+                    <tr><td style="padding:4px 0;">Alamat</td><td style="padding:4px 10px;">:</td><td style="padding:4px 0;">${d.alamat} RT ${d.rt}/RW ${d.rw}</td></tr>
+                    <tr><td style="padding:4px 0;">No. KK</td><td style="padding:4px 10px;">:</td><td style="padding:4px 0;">${d.kk}</td></tr>
+                    <tr><td style="padding:4px 0;">Keperluan</td><td style="padding:4px 10px;">:</td><td style="padding:4px 0;">${d.keterangan||'-'}</td></tr>
+                </table>
+                <p>Surat pengantar ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.</p>`;
+            }
+
+            return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Surat - ${d.jenis_surat}</title></head><body style="font-family:'Times New Roman',serif;font-size:12pt;line-height:1.6;color:#000;margin:0;padding:0;">
+                <div style="text-align:center;border-bottom:3px double #000;padding-bottom:15px;margin-bottom:25px;">
+                    <div style="display:flex;align-items:center;justify-content:center;gap:15px;">
+                        <img src="https://z-cdn-media.chatglm.cn/files/a9417ebd-9d42-4c50-b3cc-97fc267724c5.jpg?auth_key=1881940447-e9a07d5a3f354eb9bef3f3b8bce32676-0-fa1c43cbd26cccead3479d166d06a894" style="width:80px;height:80px;object-fit:contain;">
+                        <div>
+                            <p style="margin:0;font-size:14pt;font-weight:bold;text-transform:uppercase;">Pemerintah Kabupaten Gunungkidul</p>
+                            <p style="margin:0;font-size:18pt;font-weight:bold;text-transform:uppercase;">Kalurahan Rejosari</p>
+                            <p style="margin:0;font-size:10pt;">Kecamatan Semin, Daerah Istimewa Yogyakarta</p>
+                        </div>
+                        <div style="width:80px;"></div>
+                    </div>
+                </div>
+                <div style="text-align:center;margin-bottom:20px;">
+                    <h2 style="margin:0;font-size:14pt;text-decoration:underline;font-weight:bold;">${d.jenis_surat.toUpperCase()}</h2>
+                    <p style="margin:5px 0 0 0;font-size:10pt;">Nomor: ${noSurat}</p>
+                </div>
+                <div style="text-align:justify;margin-bottom:30px;">${isiSurat}</div>
+                <p style="margin-bottom:5px;">Demikian surat keterangan ini dibuat untuk dapat dipergunakan sebagaimana mestinya.</p>
+                <div style="display:flex;justify-content:flex-end;margin-top:40px;">
+                    <div style="text-align:center;">
+                        <p>Rejosari, ${tglHariIni}</p>
+                        <p style="font-weight:bold;">Lurah Rejosari</p>
+                        <br><br><br>
+                        <p style="font-weight:bold;text-decoration:underline;">(........................................)</p>
+                        <p>NIP. ................................</p>
+                    </div>
+                </div>
+            </body></html>`;
+        }
+
+        function previewSurat(key) {
+            const d = allData[key]; if(!d) return;
+            const html = generateSuratHTML(d);
+            const win = window.open('', '_blank');
+            win.document.write(html);
+            win.document.close();
+        }
+
+        function cetakSurat(key) {
+            const d = allData[key]; if(!d) return;
+            document.getElementById('printArea').innerHTML = generateSuratHTML(d).replace(/<html>.*?<body>/s, '').replace(/<\/body>.*?<\/html>/s, '');
+            document.getElementById('printArea').style.display = 'block';
+            window.print();
+            setTimeout(() => { document.getElementById('printArea').style.display = 'none'; }, 500);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => lucide.createIcons());
+    </script>
+</body>
+</html>

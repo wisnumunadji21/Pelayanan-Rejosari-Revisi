@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pelayanan Online - Kalurahan Rejosari | Kec. Semin - Kab. Gunungkidul</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCuiKvdV9Dqs319chbX8D9V70x9FtY3wAQ",
+            authDomain: "pelayanan-rejosari-31e29.firebaseapp.com",
+            projectId: "pelayanan-rejosari-31e29",
+            storageBucket: "pelayanan-rejosari-31e29.firebasestorage.app",
+            messagingSenderId: "15386317697",
+            appId: "1:15386317697:web:58a26a229fc913eed00e80",
+            measurementId: "G-FWRT9GQF73"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+    </script>
+    <link rel="stylesheet" href="style.css">
+    <script>tailwind.config={theme:{extend:{fontFamily:{inter:['Inter','ui-sans-serif','system-ui','sans-serif']}}}}</script>
+    <style>
+        /* ===== HERO — DIPERBAIKI UNTUK MOBILE ===== */
+        .hero-kalurahan {
+            position: relative;
+            min-height: 600px;
+            overflow: hidden;
+        }
+        .hero-kalurahan::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: url('https://z-cdn-media.chatglm.cn/files/62051588-3e42-4ac0-b953-6eb24ae64fac.jpeg?auth_key=1883687572-9ba131055a1844e6b3e4cb9f6d943163-0-0293b5b9740a2a5f0226ce39e323f05b');
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            z-index: 0;
+        }
+        .hero-kalurahan::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(2,6,23,0.88) 0%, rgba(15,23,42,0.75) 40%, rgba(30,58,138,0.55) 100%);
+            z-index: 1;
+        }
+
+        /* Mobile: geser fokus ke bangunan, jangan zoom tengah */
+        @media (max-width: 767px) {
+            .hero-kalurahan::before {
+                background-position: center 25%;
+                background-size: 130% auto;
+            }
+            .hero-kalurahan::after {
+                background: linear-gradient(180deg, rgba(2,6,23,0.75) 0%, rgba(2,6,23,0.85) 50%, rgba(2,6,23,0.95) 100%);
+            }
+        }
+        @media (min-width: 768px) and (max-width: 1023px) {
+            .hero-kalurahan::before {
+                background-position: center 30%;
+            }
+        }
+
+        .badge-glow { position: relative; }
+        .badge-glow::before {
+            content: '';
+            position: absolute;
+            inset: -8px;
+            border-radius: 1.25rem;
+            background: radial-gradient(ellipse at center, rgba(59,130,246,0.25) 0%, transparent 70%);
+            animation: pulseGlow 3s ease-in-out infinite;
+            z-index: -1;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.08); }
+        }
+
+        .hero-particle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.08);
+            pointer-events: none;
+            z-index: 2;
+        }
+        .hero-particle:nth-child(1) { width:120px; height:120px; top:10%; left:5%; animation: floatA 8s ease-in-out infinite; }
+        .hero-particle:nth-child(2) { width:80px; height:80px; top:60%; left:15%; animation: floatB 10s ease-in-out infinite; }
+        .hero-particle:nth-child(3) { width:60px; height:60px; top:20%; right:10%; animation: floatA 7s ease-in-out infinite reverse; }
+        .hero-particle:nth-child(4) { width:100px; height:100px; bottom:15%; right:20%; animation: floatB 9s ease-in-out infinite reverse; }
+        .hero-particle:nth-child(5) { width:40px; height:40px; top:45%; right:35%; animation: floatA 6s ease-in-out infinite; }
+
+        @keyframes floatA {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+        @keyframes floatB {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            33% { transform: translateY(-15px) translateX(10px); }
+            66% { transform: translateY(10px) translateX(-8px); }
+        }
+
+        .hero-glass {
+            background: rgba(255,255,255,0.07);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.12);
+        }
+
+        .hero-bottom-fade {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 100px;
+            background: linear-gradient(to bottom, transparent, white);
+            z-index: 2;
+        }
+
+        .kalurahan-icon {
+            width: 72px;
+            height: 72px;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, rgba(255,255,255,0.15), rgba(255,255,255,0.05));
+            border: 1px solid rgba(255,255,255,0.2);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        .kalurahan-icon::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(255,255,255,0.08), transparent 60%);
+            animation: rotateShine 6s linear infinite;
+        }
+        @keyframes rotateShine {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .kalurahan-icon img {
+            width: 52px;
+            height: 52px;
+            object-fit: contain;
+            border-radius: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Mobile: kecilkan icon badge */
+        @media (max-width: 639px) {
+            .kalurahan-icon {
+                width: 56px;
+                height: 56px;
+                border-radius: 0.875rem;
+            }
+            .kalurahan-icon img {
+                width: 40px;
+                height: 40px;
+                border-radius: 0.375rem;
+            }
+        }
+    </style>
+</head>
+<body class="bg-white text-slate-900">
+
+    <div id="toastBox" class="fixed top-20 right-4 z-[100] flex flex-col gap-2"></div>
+
+    <!-- Top Bar -->
+    <div class="bg-slate-900 text-white text-xs py-2 relative z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <a href="https://wa.me/6281226235813" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 hover:text-green-300 transition-colors"><i data-lucide="phone" class="w-3 h-3"></i> 0812-2623-5813</a>
+                <span class="hidden sm:flex items-center gap-1.5"><i data-lucide="clock" class="w-3 h-3"></i> Sen-Jum: 08.00–15.00</span>
+            </div>
+            <div class="flex items-center gap-1.5"><span class="w-2 h-2 bg-green-400 rounded-full"></span><span>Pelayanan Online 24 Jam</span></div>
+        </div>
+    </div>
+
+    <!-- Nav -->
+    <nav id="navbar" class="bg-white/95 backdrop-blur-md sticky top-0 z-50 transition-shadow duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 lg:h-20">
+                <a href="#beranda" class="flex items-center gap-3">
+                    <img src="https://z-cdn-media.chatglm.cn/files/a9417ebd-9d42-4c50-b3cc-97fc267724c5.jpg?auth_key=1881940447-e9a07d5a3f354eb9bef3f3b8bce32676-0-fa1c43cbd26cccead3479d166d06a894" alt="Logo Kalurahan Rejosari" class="logo-nav">
+                    <div>
+                        <div class="font-semibold text-sm lg:text-base leading-tight">Pelayanan Online</div>
+                        <div class="text-[10px] lg:text-xs text-slate-500 leading-tight">Kalurahan Rejosari · Kec. Semin</div>
+                    </div>
+                </a>
+                <div class="hidden lg:flex items-center gap-7">
+                    <a href="#beranda" class="nav-lk active text-sm font-medium text-slate-900">Beranda</a>
+                    <a href="#layanan" class="nav-lk text-sm font-medium text-slate-500 hover:text-blue-800">Layanan</a>
+                    <a href="#ajukan" class="nav-lk text-sm font-medium text-slate-500 hover:text-blue-800">Ajukan Surat</a>
+                    <a href="#cek-status" class="nav-lk text-sm font-medium text-slate-500 hover:text-blue-800">Cek Status</a>
+                    <a href="#faq" class="nav-lk text-sm font-medium text-slate-500 hover:text-blue-800">FAQ</a>
+                    <a href="#kontak" class="nav-lk text-sm font-medium text-slate-500 hover:text-blue-800">Kontak</a>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button onclick="openModal('pengaduanModal')" class="hidden sm:inline-flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white text-xs font-medium px-4 py-2.5 rounded-xl transition-all shadow-lg shadow-red-600/20"><i data-lucide="alert-circle" class="w-4 h-4"></i> Pengaduan</button>
+                    <button onclick="toggleMobile()" class="lg:hidden p-2 rounded-lg hover:bg-slate-100"><i data-lucide="menu" class="w-6 h-6 text-slate-700"></i></button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="mobile-menu fixed inset-0 z-[60] bg-white lg:hidden">
+        <div class="flex items-center justify-between p-4 border-b border-slate-100">
+            <div class="flex items-center gap-3">
+                <img src="https://z-cdn-media.chatglm.cn/files/a9417ebd-9d42-4c50-b3cc-97fc267724c5.jpg?auth_key=1881940447-e9a07d5a3f354eb9bef3f3b8bce32676-0-fa1c43cbd26cccead3479d166d06a894" alt="Logo" class="w-9 h-9 object-contain rounded-lg">
+                <span class="font-semibold text-sm">Menu Pelayanan</span>
+            </div>
+            <button onclick="toggleMobile()" class="p-2 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-6 h-6"></i></button>
+        </div>
+        <div class="p-6 flex flex-col gap-1">
+            <a href="#beranda" onclick="toggleMobile()" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-50 font-medium"><i data-lucide="home" class="w-5 h-5 text-slate-400"></i> Beranda</a>
+            <a href="#layanan" onclick="toggleMobile()" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-50 font-medium"><i data-lucide="file-text" class="w-5 h-5 text-slate-400"></i> Layanan</a>
+            <a href="#ajukan" onclick="toggleMobile()" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-50 font-medium"><i data-lucide="plus-circle" class="w-5 h-5 text-slate-400"></i> Ajukan Surat</a>
+            <a href="#cek-status" onclick="toggleMobile()" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-50 font-medium"><i data-lucide="search" class="w-5 h-5 text-slate-400"></i> Cek Status</a>
+            <a href="#faq" onclick="toggleMobile()" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-50 font-medium"><i data-lucide="help-circle" class="w-5 h-5 text-slate-400"></i> FAQ</a>
+            <a href="#kontak" onclick="toggleMobile()" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-50 font-medium"><i data-lucide="phone" class="w-5 h-5 text-slate-400"></i> Kontak</a>
+            <div class="mt-4 pt-4 border-t border-slate-100">
+                <button onclick="openModal('pengaduanModal'); toggleMobile();" class="w-full flex items-center justify-center gap-2 bg-red-600 text-white text-sm font-medium px-5 py-3 rounded-xl"><i data-lucide="alert-circle" class="w-4 h-4"></i> Sampaikan Pengaduan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== HERO KALURAHAN ===== -->
+    <section id="beranda" class="hero-kalurahan flex items-center relative">
+        <div class="hero-particle"></div>
+        <div class="hero-particle"></div>
+        <div class="hero-particle"></div>
+        <div class="hero-particle"></div>
+        <div class="hero-particle"></div>
+        <div class="hero-bottom-fade"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28 relative z-10 w-full">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <div class="flex items-center gap-4 mb-8 anim-fade">
+                        <div class="kalurahan-icon badge-glow">
+                            <img src="https://z-cdn-media.chatglm.cn/files/a9417ebd-9d42-4c50-b3cc-97fc267724c5.jpg?auth_key=1881940447-e9a07d5a3f354eb9bef3f3b8bce32676-0-fa1c43cbd26cccead3479d166d06a894" alt="Logo Kalurahan Rejosari">
+                        </div>
+                        <div>
+                            <div class="text-white/50 text-[10px] font-medium uppercase tracking-[0.2em] mb-0.5">Daerah Istimewa Yogyakarta</div>
+                            <div class="text-white font-semibold text-base lg:text-lg tracking-wide">Kalurahan Rejosari</div>
+                            <div class="text-white/40 text-xs">Kecamatan Semin · Kabupaten Gunungkidul</div>
+                        </div>
+                    </div>
+
+                    <div class="anim-fade d1 inline-flex items-center gap-2 hero-glass text-white/90 text-xs font-medium px-4 py-2 rounded-full mb-6"><span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span> Sistem Pelayanan Online Aktif</div>
+
+                    <h1 class="anim-fade d1 text-3xl sm:text-4xl lg:text-[3.4rem] font-semibold text-white tracking-tight leading-[1.1] mb-6">Ajukan Surat<br><span class="text-green-300">Tanpa ke Kantor</span></h1>
+
+                    <p class="anim-fade d2 text-base lg:text-lg text-white/65 max-w-lg mb-8 leading-relaxed">Urus surat keterangan, pengantar, dan dokumen lainnya dari rumah. Tinggal isi formulir, upload berkas, dan ambil suratnya saat jadi.</p>
+
+                    <div class="anim-fade d3 flex flex-wrap gap-3">
+                        <a href="#ajukan" class="inline-flex items-center gap-2 bg-white text-slate-900 text-sm font-medium px-6 py-3.5 rounded-xl hover:bg-slate-50 transition-all shadow-xl shadow-black/20"><i data-lucide="plus-circle" class="w-4 h-4"></i> Ajukan Surat Sekarang</a>
+                        <a href="#cek-status" class="inline-flex items-center gap-2 hero-glass text-white text-sm font-medium px-6 py-3.5 rounded-xl hover:bg-white/20 transition-all"><i data-lucide="search" class="w-4 h-4"></i> Cek Status Surat</a>
+                    </div>
+
+                    <div class="anim-fade d3 flex items-center gap-6 mt-10 pt-8 border-t border-white/10">
+                        <div>
+                            <div class="text-2xl font-bold text-white">19</div>
+                            <div class="text-[10px] text-white/40 uppercase tracking-wider">Jenis Layanan</div>
+                        </div>
+                        <div class="w-px h-10 bg-white/10"></div>
+                        <div>
+                            <div class="text-2xl font-bold text-white">24/7</div>
+                            <div class="text-[10px] text-white/40 uppercase tracking-wider">Online</div>
+                        </div>
+                        <div class="w-px h-10 bg-white/10"></div>
+                        <div>
+                            <div class="text-2xl font-bold text-green-400">Gratis</div>
+                            <div class="text-[10px] text-white/40 uppercase tracking-wider">Tanpa Biaya</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hidden lg:block anim-fade d4">
+                    <div class="hero-glass rounded-2xl p-6 max-w-sm ml-auto anim-float">
+                        <div class="flex items-center gap-3 mb-5">
+                            <div class="w-10 h-10 bg-green-500/30 rounded-xl flex items-center justify-center"><i data-lucide="check-circle-2" class="w-5 h-5 text-green-300"></i></div>
+                            <div><div class="text-white font-semibold text-sm">Pengajuan Berhasil</div><div class="text-white/50 text-xs">Baru saja</div></div>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="bg-white/10 rounded-xl p-3 flex items-center justify-between"><span class="text-white/70 text-xs">Surat Keterangan Domisili</span><span class="status-badge status-proses">Proses</span></div>
+                            <div class="bg-white/10 rounded-xl p-3 flex items-center justify-between"><span class="text-white/70 text-xs">SKTM - Budi Santoso</span><span class="status-badge status-selesai">Selesai</span></div>
+                            <div class="bg-white/10 rounded-xl p-3 flex items-center justify-between"><span class="text-white/70 text-xs">Surat Pengantar KTP</span><span class="status-badge status-menunggu">Menunggu</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Actions -->
+    <section class="relative z-10 -mt-6 px-4 sm:px-6 lg:px-8 mb-12">
+        <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl shadow-slate-200/60 border border-slate-100 p-3 sm:p-4 grid grid-cols-3 gap-3">
+            <a href="#ajukan" class="flex flex-col items-center gap-2 py-3 rounded-xl hover:bg-blue-50 transition-colors group"><div class="w-12 h-12 bg-blue-50 group-hover:bg-blue-100 rounded-xl flex items-center justify-center transition-colors"><i data-lucide="file-plus-2" class="w-6 h-6 text-blue-700"></i></div><span class="text-xs font-medium text-slate-700">Ajukan Surat</span></a>
+            <a href="#cek-status" class="flex flex-col items-center gap-2 py-3 rounded-xl hover:bg-green-50 transition-colors group"><div class="w-12 h-12 bg-green-50 group-hover:bg-green-100 rounded-xl flex items-center justify-center transition-colors"><i data-lucide="scan-search" class="w-6 h-6 text-green-700"></i></div><span class="text-xs font-medium text-slate-700">Cek Status</span></a>
+            <button onclick="openModal('pengaduanModal')" class="flex flex-col items-center gap-2 py-3 rounded-xl hover:bg-red-50 transition-colors group"><div class="w-12 h-12 bg-red-50 group-hover:bg-red-100 rounded-xl flex items-center justify-center transition-colors"><i data-lucide="message-square-warning" class="w-6 h-6 text-red-600"></i></div><span class="text-xs font-medium text-slate-700">Pengaduan</span></button>
+        </div>
+    </section>
+
+    <!-- LAYANAN -->
+    <section id="layanan" class="py-16 lg:py-24 bg-dots">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12 observe">
+                <div class="inline-flex items-center gap-2 bg-blue-50 text-blue-800 text-[11px] font-semibold px-4 py-1.5 rounded-full mb-4 uppercase tracking-wider"><i data-lucide="layers" class="w-3.5 h-3.5"></i> Daftar Layanan</div>
+                <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight mb-3">Jenis Surat yang Bisa Diajukan</h2>
+                <p class="text-slate-500 max-w-xl mx-auto text-sm">Pilih jenis pelayanan yang Anda butuhkan, lalu ajukan secara online</p>
+            </div>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" id="serviceGrid"></div>
+        </div>
+    </section>
+
+    <!-- AJUKAN SURAT -->
+    <section id="ajukan" class="py-16 lg:py-24 bg-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-10 observe">
+                <div class="inline-flex items-center gap-2 bg-green-50 text-green-800 text-[11px] font-semibold px-4 py-1.5 rounded-full mb-4 uppercase tracking-wider"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Formulir Online</div>
+                <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight mb-3">Ajukan Surat</h2>
+                <p class="text-slate-500 max-w-xl mx-auto text-sm">Isi formulir di bawah dengan lengkap dan benar</p>
+            </div>
+            <div class="flex items-center justify-center gap-0 mb-10 observe">
+                <div class="flex items-center gap-2" id="stepInd1"><div class="w-8 h-8 rounded-full bg-blue-900 text-white text-xs font-bold flex items-center justify-center">1</div><span class="text-xs font-medium text-blue-900 hidden sm:inline">Data Pemohon</span></div>
+                <div class="w-8 sm:w-16 h-0.5 bg-slate-200 mx-2" id="stepLine1"></div>
+                <div class="flex items-center gap-2" id="stepInd2"><div class="w-8 h-8 rounded-full bg-slate-200 text-slate-400 text-xs font-bold flex items-center justify-center">2</div><span class="text-xs font-medium text-slate-400 hidden sm:inline">Jenis Surat</span></div>
+                <div class="w-8 sm:w-16 h-0.5 bg-slate-200 mx-2" id="stepLine2"></div>
+                <div class="flex items-center gap-2" id="stepInd3"><div class="w-8 h-8 rounded-full bg-slate-200 text-slate-400 text-xs font-bold flex items-center justify-center">3</div><span class="text-xs font-medium text-slate-400 hidden sm:inline">Upload Berkas</span></div>
+                <div class="w-8 sm:w-16 h-0.5 bg-slate-200 mx-2" id="stepLine3"></div>
+                <div class="flex items-center gap-2" id="stepInd4"><div class="w-8 h-8 rounded-full bg-slate-200 text-slate-400 text-xs font-bold flex items-center justify-center">4</div><span class="text-xs font-medium text-slate-400 hidden sm:inline">Konfirmasi</span></div>
+            </div>
+            <div class="bg-slate-50 rounded-2xl border border-slate-100 p-5 sm:p-8 observe">
+                <form id="suratForm" onsubmit="return false;">
+                    <div id="formStep1" class="space-y-4">
+                        <h3 class="font-semibold text-slate-900 mb-1 flex items-center gap-2"><i data-lucide="user" class="w-5 h-5 text-blue-700"></i> Data Pemohon</h3>
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div><label class="block text-xs font-medium text-slate-600 mb-1">NIK <span class="text-red-500">*</span></label><input type="text" id="fNik" maxlength="16" placeholder="16 digit NIK" required class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"></div>
+                            <div><label class="block text-xs font-medium text-slate-600 mb-1">No. KK <span class="text-red-500">*</span></label><input type="text" id="fKk" maxlength="16" placeholder="16 digit No. KK" required class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"></div>
+                        </div>
+                        <div><label class="block text-xs font-medium text-slate-600 mb-1">Nama Lengkap <span class="text-red-500">*</span></label><input type="text" id="fNama" placeholder="Sesuai KTP" required class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"></div>
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div><label class="block text-xs font-medium text-slate-600 mb-1">Tempat Lahir <span class="text-red-500">*</span></label><input type="text" id="fTmplahir" required class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"></div>
+                            <div><label class="block text-xs font-medium text-slate-600 mb-1">Tanggal Lahir <span class="text-red-500">*</span></label><input type="date" id="fTgllahir" required class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"></div>
+                        </div>
+                        <div><label class="block text-xs font-medium text-slate-600 mb-1">Alamat Lengkap <span class="text-red-500">*</span></label><textarea id="fAlamat" rows="2" required placeholder="Alamat sesuai KTP" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all resize-none"></textarea></div>
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div><label class="block text-xs font-medium text-slate-600 mb-1">RT/RW <span class="text-red-500">*</span></label><div class="grid grid-cols-2 gap-2"><input type="text" id="fRt" placeholder="RT" required class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"><input type="text" id="fRw" placeholder="RW" required class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"></div></div>
+                            <div><label class="block text-xs font-medium text-slate-600 mb-1">No. HP / WhatsApp <span class="text-red-500">*</span></label><input type="tel" id="fHp" placeholder="08xxxxxxxxxx" required class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"></div>
+                        </div>
+                        <div class="flex justify-end pt-2"><button type="button" onclick="goStep(2)" class="inline-flex items-center gap-2 bg-blue-900 hover:bg-blue-800 text-white text-sm font-medium px-6 py-3 rounded-xl transition-all shadow-lg shadow-blue-900/20">Selanjutnya <i data-lucide="arrow-right" class="w-4 h-4"></i></button></div>
+                    </div>
+                    <div id="formStep2" class="space-y-4 hidden">
+                        <h3 class="font-semibold text-slate-900 mb-1 flex items-center gap-2"><i data-lucide="file-text" class="w-5 h-5 text-blue-700"></i> Pilih Jenis Pelayanan</h3>
+                        <div class="grid sm:grid-cols-2 gap-3" id="suratOptions"></div>
+                        <div id="suratDetail" class="hidden bg-blue-50 border border-blue-100 rounded-xl p-4 mt-2"><h4 class="text-sm font-semibold text-blue-900 mb-2" id="suratDetailTitle"></h4><p class="text-xs text-blue-700 mb-3" id="suratDetailDesc"></p><div id="syaratWajibBox"></div><div id="syaratKondisiBox" class="mt-3"></div></div>
+                        <div id="extraFieldsContainer" class="hidden"></div>
+                        <div><label class="block text-xs font-medium text-slate-600 mb-1">Keterangan Tambahan</label><textarea id="fKet" rows="2" placeholder="Jelaskan keperluan surat ini (opsional)" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all resize-none"></textarea></div>
+                        <div class="flex justify-between pt-2"><button type="button" onclick="goStep(1)" class="inline-flex items-center gap-2 border border-slate-200 text-slate-600 text-sm font-medium px-5 py-3 rounded-xl hover:bg-slate-50 transition-colors"><i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali</button><button type="button" onclick="goStep(3)" class="inline-flex items-center gap-2 bg-blue-900 hover:bg-blue-800 text-white text-sm font-medium px-6 py-3 rounded-xl transition-all shadow-lg shadow-blue-900/20">Selanjutnya <i data-lucide="arrow-right" class="w-4 h-4"></i></button></div>
+                    </div>
+                    <div id="formStep3" class="space-y-4 hidden">
+                        <h3 class="font-semibold text-slate-900 mb-1 flex items-center gap-2"><i data-lucide="upload-cloud" class="w-5 h-5 text-blue-700"></i> Upload Berkas Persyaratan</h3>
+                        <div id="uploadReminder" class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-800 space-y-1"></div>
+                        <div><label class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-blue-400 rounded-2xl p-8 cursor-pointer transition-colors bg-white"><i data-lucide="cloud-upload" class="w-10 h-10 text-slate-300 mb-3"></i><p class="text-sm font-medium text-slate-600">Klik untuk upload atau seret file ke sini</p><p class="text-xs text-slate-400 mt-1">Format: JPG, PNG, PDF (maks. 5MB per file)</p><input type="file" id="fFile" multiple accept=".jpg,.jpeg,.png,.pdf" class="hidden" onchange="handleFileSelect(event)"></label></div>
+                        <div id="fileList" class="space-y-2"></div>
+                        <div class="flex justify-between pt-2"><button type="button" onclick="goStep(2)" class="inline-flex items-center gap-2 border border-slate-200 text-slate-600 text-sm font-medium px-5 py-3 rounded-xl hover:bg-slate-50 transition-colors"><i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali</button><button type="button" onclick="goStep(4)" class="inline-flex items-center gap-2 bg-blue-900 hover:bg-blue-800 text-white text-sm font-medium px-6 py-3 rounded-xl transition-all shadow-lg shadow-blue-900/20">Selanjutnya <i data-lucide="arrow-right" class="w-4 h-4"></i></button></div>
+                    </div>
+                    <div id="formStep4" class="space-y-4 hidden">
+                        <h3 class="font-semibold text-slate-900 mb-1 flex items-center gap-2"><i data-lucide="check-square" class="w-5 h-5 text-blue-700"></i> Konfirmasi Pengajuan</h3>
+                        <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-3" id="reviewBox"></div>
+                        <label class="flex items-start gap-3 cursor-pointer"><input type="checkbox" id="fAgree" class="mt-0.5 w-4 h-4 rounded border-slate-300 text-blue-700 focus:ring-blue-500"><span class="text-xs text-slate-600">Saya menyatakan bahwa data yang saya isi adalah benar dan dapat dipertanggungjawabkan.</span></label>
+                        <div class="flex justify-end pt-2"><button type="button" onclick="goStep(3)" class="inline-flex items-center gap-2 border border-slate-200 text-slate-600 text-sm font-medium px-5 py-3 rounded-xl hover:bg-slate-50 transition-colors"><i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali</button><button type="button" onclick="submitSurat()" id="btnSubmit" class="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white text-sm font-medium px-6 py-3 rounded-xl transition-all shadow-lg shadow-green-600/20"><i data-lucide="send" class="w-4 h-4"></i> Kirim Pengajuan</button></div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- CEK STATUS -->
+    <section id="cek-status" class="py-16 lg:py-24 bg-slate-900 text-white relative overflow-hidden">
+        <div class="absolute inset-0 opacity-5" style="background-image:url('data:image/svg+xml,%3Csvg width=&quot;40&quot; height=&quot;40&quot; viewBox=&quot;0 0 40 40&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;%3E%3Cg fill=&quot;%23fff&quot;%3E%3Cpath d=&quot;M0 40L40 0H20L0 20M40 40V20L20 40&quot;/%3E%3C/g%3E%3C/svg%3E')"></div></div>
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center mb-10 observe">
+                <div class="inline-flex items-center gap-2 bg-white/10 text-white/90 text-[11px] font-semibold px-4 py-1.5 rounded-full mb-4 uppercase tracking-wider"><i data-lucide="search" class="w-3.5 h-3.5"></i> Tracking</div>
+                <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight mb-3">Cek Status Pengajuan</h2>
+                <p class="text-slate-400 max-w-lg mx-auto text-sm">Masukkan nomor tiket yang Anda terima saat mengajukan surat</p>
+            </div>
+            <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6 sm:p-8 observe">
+                <div class="flex gap-3">
+                    <input type="text" id="tiketInput" placeholder="Contoh: SRJ-2025-XXXXXX" class="flex-1 px-4 py-3 bg-white/10 border border-white/10 rounded-xl text-sm text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-all">
+                    <button onclick="cekStatus()" class="inline-flex items-center gap-2 bg-white text-slate-900 text-sm font-medium px-5 py-3 rounded-xl hover:bg-slate-100 transition-all flex-shrink-0"><i data-lucide="search" class="w-4 h-4"></i> <span class="hidden sm:inline">Cari</span></button>
+                </div>
+                <div id="statusResult" class="hidden mt-6"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ALUR -->
+    <section class="py-16 lg:py-24 bg-white">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12 observe">
+                <div class="inline-flex items-center gap-2 bg-teal-50 text-teal-800 text-[11px] font-semibold px-4 py-1.5 rounded-full mb-4 uppercase tracking-wider"><i data-lucide="git-branch" class="w-3.5 h-3.5"></i> Alur</div>
+                <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight mb-3">Alur Pelayanan Online</h2>
+            </div>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-6 observe">
+                <div class="text-center relative step-line"><div class="w-14 h-14 bg-blue-900 text-white rounded-2xl flex items-center justify-center text-xl font-bold mx-auto mb-3 shadow-lg shadow-blue-900/30 relative z-10">1</div><h4 class="font-semibold text-sm mb-1">Isi Formulir</h4><p class="text-xs text-slate-500">Lengkapi data dan pilih surat</p></div>
+                <div class="text-center relative step-line"><div class="w-14 h-14 bg-blue-900 text-white rounded-2xl flex items-center justify-center text-xl font-bold mx-auto mb-3 shadow-lg shadow-blue-900/30 relative z-10">2</div><h4 class="font-semibold text-sm mb-1">Upload Berkas</h4><p class="text-xs text-slate-500">Unggah KTP, KK, dll</p></div>
+                <div class="text-center relative step-line"><div class="w-14 h-14 bg-blue-900 text-white rounded-2xl flex items-center justify-center text-xl font-bold mx-auto mb-3 shadow-lg shadow-blue-900/30 relative z-10">3</div><h4 class="font-semibold text-sm mb-1">Verifikasi</h4><p class="text-xs text-slate-500">Petugas verifikasi data</p></div>
+                <div class="text-center relative step-line"><div class="w-14 h-14 bg-blue-900 text-white rounded-2xl flex items-center justify-center text-xl font-bold mx-auto mb-3 shadow-lg shadow-blue-900/30 relative z-10">4</div><h4 class="font-semibold text-sm mb-1">Cetak Surat</h4><p class="text-xs text-slate-500">Petugas cetak surat</p></div>
+                <div class="text-center"><div class="w-14 h-14 bg-green-600 text-white rounded-2xl flex items-center justify-center text-xl font-bold mx-auto mb-3 shadow-lg shadow-green-600/30">5</div><h4 class="font-semibold text-sm mb-1">Ambil Surat</h4><p class="text-xs text-slate-500">Bawa KTP asli ke kantor</p></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="py-16 lg:py-24 bg-dots">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12 observe">
+                <div class="inline-flex items-center gap-2 bg-amber-50 text-amber-800 text-[11px] font-semibold px-4 py-1.5 rounded-full mb-4 uppercase tracking-wider"><i data-lucide="help-circle" class="w-3.5 h-3.5"></i> FAQ</div>
+                <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight mb-3">Pertanyaan Umum</h2>
+            </div>
+            <div class="space-y-3 observe" id="faqContainer"></div>
+        </div>
+    </section>
+
+    <!-- KONTAK -->
+    <section id="kontak" class="py-16 lg:py-24 bg-white">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12 observe">
+                <div class="inline-flex items-center gap-2 bg-purple-50 text-purple-800 text-[11px] font-semibold px-4 py-1.5 rounded-full mb-4 uppercase tracking-wider"><i data-lucide="headphones" class="w-3.5 h-3.5"></i> Bantuan</div>
+                <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight mb-3">Butuh Bantuan?</h2>
+                <p class="text-slate-500 max-w-lg mx-auto text-sm">Hubungi admin kami melalui WhatsApp atau Email di bawah ini</p>
+            </div>
+            <div class="grid sm:grid-cols-3 gap-5 observe">
+                <a href="https://wa.me/6281226235813" target="_blank" rel="noopener noreferrer" class="bg-slate-50 rounded-2xl p-6 text-center hover:shadow-lg transition-shadow group">
+                    <div class="w-14 h-14 bg-green-100 group-hover:bg-green-200 rounded-2xl flex items-center justify-center mx-auto mb-4 transition-colors"><svg class="w-7 h-7 text-green-600" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.625.846 5.059 2.284 7.034L.789 23.492a.5.5 0 00.611.611l4.458-1.495A11.952 11.952 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-2.4 0-4.637-.772-6.453-2.083l-.45-.332-2.848.954.954-2.848-.332-.45A9.956 9.956 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg></div>
+                    <h4 class="font-semibold text-sm mb-1">Hotline</h4><p class="text-xs text-slate-500 mb-3">Klik langsung chat WhatsApp</p><span class="text-xs font-medium text-green-600 group-hover:text-green-700">0812-2623-5813 →</span>
+                </a>
+                <a href="https://wa.me/6281511533760" target="_blank" rel="noopener noreferrer" class="bg-slate-50 rounded-2xl p-6 text-center hover:shadow-lg transition-shadow group">
+                    <div class="w-14 h-14 bg-blue-100 group-hover:bg-blue-200 rounded-2xl flex items-center justify-center mx-auto mb-4 transition-colors"><svg class="w-7 h-7 text-blue-600" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.625.846 5.059 2.284 7.034L.789 23.492a.5.5 0 00.611.611l4.458-1.495A11.952 11.952 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-2.4 0-4.637-.772-6.453-2.083l-.45-.332-2.848.954.954-2.848-.332-.45A9.956 9.956 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg></div>
+                    <h4 class="font-semibold text-sm mb-1">Pelayanan</h4><p class="text-xs text-slate-500 mb-3">Klik langsung chat WhatsApp</p><span class="text-xs font-medium text-blue-600 group-hover:text-blue-700">+62 815-1153-3760 →</span>
+                </a>
+                <a href="mailto:info.desarejosari@gmail.com" class="bg-slate-50 rounded-2xl p-6 text-center hover:shadow-lg transition-shadow group">
+                    <div class="w-14 h-14 bg-purple-100 group-hover:bg-purple-200 rounded-2xl flex items-center justify-center mx-auto mb-4 transition-colors"><i data-lucide="mail" class="w-7 h-7 text-purple-600"></i></div>
+                    <h4 class="font-semibold text-sm mb-1">Email</h4><p class="text-xs text-slate-500 mb-3">Untuk kendala teknis</p><span class="text-xs font-medium text-purple-600 group-hover:text-purple-700 break-all">info.desarejosari@gmail.com →</span>
+                </a>
+            </div>
+            <div class="mt-8 rounded-2xl overflow-hidden border border-slate-200 h-56 bg-slate-100 observe">
+                <iframe src="https://maps.google.com/maps?q=Kalurahan+Rejosari+Semin+Gunungkidul&t=&z=15&output=embed" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid sm:grid-cols-3 gap-8">
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <img src="https://z-cdn-media.chatglm.cn/files/a9417ebd-9d42-4c50-b3cc-97fc267724c5.jpg?auth_key=1881940447-e9a07d5a3f354eb9bef3f3b8bce32676-0-fa1c43cbd26cccead3479d166d06a894" alt="Logo Kalurahan Rejosari" class="logo-footer">
+                        <div>
+                            <div class="font-semibold text-sm">Pelayanan Online</div>
+                            <div class="text-[10px] text-slate-400">Kalurahan Rejosari · Kec. Semin</div>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">Sistem pelayanan online Kalurahan Rejosari, Kecamatan Semin, Kabupaten Gunungkidul, DIY.</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-xs uppercase tracking-wider text-slate-500 mb-3">Menu</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#layanan" class="text-sm text-slate-400 hover:text-white transition-colors">Daftar Layanan</a></li>
+                        <li><a href="#ajukan" class="text-sm text-slate-400 hover:text-white transition-colors">Ajukan Surat</a></li>
+                        <li><a href="#cek-status" class="text-sm text-slate-400 hover:text-white transition-colors">Cek Status</a></li>
+                        <li><a href="#faq" class="text-sm text-slate-400 hover:text-white transition-colors">FAQ</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-xs uppercase tracking-wider text-slate-500 mb-3">Kontak Admin</h4>
+                    <ul class="space-y-1.5 text-sm text-slate-400">
+                        <li><a href="https://wa.me/6281226235813" target="_blank" rel="noopener noreferrer" class="hover:text-green-400 transition-colors">Hotline: 0812-2623-5813</a></li>
+                        <li><a href="https://wa.me/6281511533760" target="_blank" rel="noopener noreferrer" class="hover:text-green-400 transition-colors">Pelayanan: +62 815-1153-3760</a></li>
+                        <li><a href="mailto:info.desarejosari@gmail.com" class="hover:text-white transition-colors break-all">info.desarejosari@gmail.com</a></li>
+                    </ul>
+                    <div class="mt-4 pt-3 border-t border-white/10">
+                        <p class="text-xs text-slate-500 mb-1">Jam Layanan</p>
+                        <p class="text-xs text-slate-400">Sen-Kam: 08.00–15.00</p>
+                        <p class="text-xs text-slate-400">Jumat: 08.00–11.30</p>
+                        <div class="mt-2 flex items-center gap-2"><span class="w-2 h-2 bg-green-400 rounded-full"></span><span class="text-xs text-slate-400">Form online: 24 jam</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="border-t border-white/10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col items-center justify-between gap-2">
+                <p class="text-[11px] text-slate-500">© 2026 Kalurahan Rejosari, Kec. Semin, Kab. Gunungkidul</p>
+                <p class="text-[11px] text-slate-600">Sistem Pelayanan Online</p>
+                <p class="text-[11px] text-slate-600 font-semibold tracking-wider">KKN-T UDB KEL 10 2026</p>
+            </div>
+        </div>
+    </footer>
+
+    <button id="btt" onclick="window.scrollTo({top:0,behavior:'smooth'})" class="fixed bottom-6 right-6 w-11 h-11 bg-blue-900 hover:bg-blue-800 text-white rounded-xl shadow-xl flex items-center justify-center transition-all duration-300 opacity-0 translate-y-4 pointer-events-none z-50"><i data-lucide="chevron-up" class="w-5 h-5"></i></button>
+
+    <!-- Modal Pengaduan -->
+    <div id="pengaduanModal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4" onclick="if(event.target===this)closeModal('pengaduanModal')">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
+        <div class="relative bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto anim-scale">
+            <div class="sticky top-0 bg-white border-b border-slate-100 p-5 flex items-center justify-between rounded-t-2xl z-10"><div><h3 class="text-lg font-semibold">Pengaduan Online</h3><p class="text-xs text-slate-500">Data Anda dijamin kerahasiaannya</p></div><button onclick="closeModal('pengaduanModal')" class="p-2 hover:bg-slate-100 rounded-lg"><i data-lucide="x" class="w-5 h-5 text-slate-500"></i></button></div>
+            <div class="p-5"><form id="formPengaduan" onsubmit="submitPengaduan(event)" class="space-y-4"><div class="grid sm:grid-cols-2 gap-4"><div><label class="block text-xs font-medium text-slate-600 mb-1">Nama <span class="text-red-500">*</span></label><input type="text" required placeholder="Nama lengkap" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"></div><div><label class="block text-xs font-medium text-slate-600 mb-1">No. HP <span class="text-red-500">*</span></label><input type="tel" required placeholder="08xxxxxxxxxx" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"></div></div><div><label class="block text-xs font-medium text-slate-600 mb-1">Kategori <span class="text-red-500">*</span></label><select required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"><option value="">Pilih kategori</option><option>Keterlambatan Pelayanan</option><option>Sikap Petugas</option><option>Persyaratan Tidak Jelas</option><option>Prosedur Berbelit</option><option>Pungutan Liar</option><option>Lainnya</option></select></div><div><label class="block text-xs font-medium text-slate-600 mb-1">Isi Pengaduan <span class="text-red-500">*</span></label><textarea required rows="4" placeholder="Jelaskan secara detail..." class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 resize-none"></textarea></div><button type="submit" class="w-full inline-flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium px-6 py-3 rounded-xl transition-all shadow-lg shadow-red-600/20"><i data-lucide="send" class="w-4 h-4"></i> Kirim Pengaduan</button></form></div>
+        </div>
+    </div>
+
+    <!-- Modal Sukses -->
+    <div id="suksesModal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4" onclick="if(event.target===this)closeModal('suksesModal')">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
+        <div class="relative bg-white rounded-2xl shadow-2xl max-w-md w-full anim-scale text-center p-8">
+            <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-5"><i data-lucide="check-circle-2" class="w-10 h-10 text-green-600"></i></div>
+            <h3 class="text-xl font-semibold mb-2">Pengajuan Berhasil!</h3>
+            <p class="text-sm text-slate-500 mb-2">Simpan nomor tiket berikut untuk mengecek status:</p>
+            <div class="bg-slate-900 text-green-400 font-mono text-lg font-bold px-5 py-3 rounded-xl mb-5 inline-block" id="tiketResult"></div>
+            <p class="text-xs text-slate-400 mb-6">Petugas akan memproses dan menyiapkan surat Anda.</p>
+            <button onclick="closeModal('suksesModal')" class="inline-flex items-center gap-2 bg-blue-900 hover:bg-blue-800 text-white text-sm font-medium px-6 py-3 rounded-xl transition-all"><i data-lucide="home" class="w-4 h-4"></i> Kembali ke Beranda</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+
+    <!-- ========== OVERRIDE LAYANAN DATA (SESUAI EXCEL) ========== -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+        const LAYANAN = [
+            {id:1, nama:"Permohonan KTP Baru", icon:"credit-card", color:"blue", deskripsi:"Pengajuan KTP Elektronik untuk pertama kali", syarat:["FC Kartu Keluarga","FC Akta Kelahiran"], syaratKondisi:[], extraFields:[]},
+            {id:2, nama:"Permohonan / Pergantian KTP-el", icon:"refresh-cw", color:"indigo", deskripsi:"Pergantian KTP-el karena pindah, perubahan data, atau kehilangan", syarat:["FC Kartu Keluarga","KTP-El"], syaratKondisi:[{dokumen:"Surat Keterangan Pindah (SKP)",kondisi:"Pergantian karena pindah datang"},{dokumen:"Bukti perubahan peristiwa kependudukan dan Peristiwa Penting",kondisi:"Pergantian karena perubahan data"},{dokumen:"Surat kehilangan dari kepolisian",kondisi:"Pergantian karena KTP-El hilang"}], extraFields:[{type:"select",id:"fAlasanGanti",label:"Alasan Pergantian *",options:["Pindah datang","Perubahan data","KTP-El hilang"],required:true}]},
+            {id:3, nama:"Permohonan Kartu Keluarga", icon:"users", color:"violet", deskripsi:"Pembuatan baru atau perubahan Kartu Keluarga", syarat:["Kartu Keluarga"], syaratKondisi:[{dokumen:"FC Akta Nikah",kondisi:"Perubahan karena pernikahan"},{dokumen:"FC Akta Cerai",kondisi:"Perubahan karena perceraian"},{dokumen:"FC Akta Kematian",kondisi:"Perubahan karena anggota keluarga meninggal dunia"},{dokumen:"Bukti perubahan peristiwa kependudukan dan Peristiwa Penting",kondisi:"Pergantian karena perubahan data"},{dokumen:"Surat kehilangan dari kepolisian",kondisi:"Pergantian karena KK hilang"}], extraFields:[{type:"select",id:"fAlasanKK",label:"Alasan Permohonan *",options:["Pembuatan baru","Perubahan karena pernikahan","Perubahan karena perceraian","Perubahan karena kematian","Perubahan data","KK hilang"],required:true}]},
+            {id:4, nama:"Kartu Identitas Anak (KIA)", icon:"baby", color:"pink", deskripsi:"Pembuatan KIA untuk anak", syarat:["FC Kartu Keluarga","FC Akta Kelahiran Anak","KK & KTP Orang Tua"], syaratKondisi:[{dokumen:"Pas foto ukuran 2×3 sebanyak 2 lembar",kondisi:"Jika anak sudah berusia di atas 5 tahun"}], extraFields:[]},
+            {id:5, nama:"Perpindahan Penduduk", icon:"move", color:"teal", deskripsi:"Pindah datang atau pindah keluar wilayah", syarat:["Kartu Keluarga","KTP-El","Alamat / Tujuan Pindah"], syaratKondisi:[], extraFields:[{type:"textarea",id:"fTujuanPindah",label:"Alamat Tujuan Pindah *",placeholder:"Tuliskan alamat lengkap tujuan pindah",required:true}]},
+            {id:6, nama:"Permohonan Akta Kelahiran", icon:"file-plus", color:"green", deskripsi:"Pembuatan Akta Kelahiran", syarat:["Surat Keterangan Kelahiran","Fotokopi Akta Nikah (dilegalisir)","FC Kartu Keluarga","KTP-el Kedua Orang Tua","KTP-el Dua Orang Saksi"], syaratKondisi:[], extraFields:[]},
+            {id:7, nama:"Permohonan Akta Kematian", icon:"file-minus", color:"slate", deskripsi:"Pembuatan Akta Kematian", syarat:["Surat Keterangan Kematian dari Dokter","KK & KTP yang Meninggal Dunia","KTP-el Dua Orang Saksi"], syaratKondisi:[], extraFields:[]},
+            {id:8, nama:"Pencatatan Perubahan Peristiwa Penting", icon:"file-pen", color:"amber", deskripsi:"Perubahan peristiwa penting bagi penduduk", syarat:["Salinan Penetapan Pengadilan Negeri","Kutipan Akta Pencatatan Sipil","KTP-el","Kartu Keluarga"], syaratKondisi:[], extraFields:[]},
+            {id:9, nama:"Permohonan Kehendak Nikah", icon:"heart", color:"red", deskripsi:"Pendaftaran nikah di KUA", syarat:["FC KTP & KK Calon Pengantin","FC KTP & KK Orang Tua Calon Pengantin","Akta Kelahiran Calon Pengantin","FC Ijazah Terakhir Calon Pengantin","FC KTP Wali","FC KTP 2 Orang Saksi","Sertifikat Elsimil","Pas Foto 2×3 — 3 Lembar","Pas Foto 4×6 — 1 Lembar"], syaratKondisi:[{dokumen:"Surat Keterangan Wali",kondisi:"Jika wali nikah bukan penduduk setempat"},{dokumen:"Surat Izin Atasan",kondisi:"Jika TNI / Polri"},{dokumen:"Akta Cerai",kondisi:"Jika status cerai hidup"},{dokumen:"Izin Kedatangan / Paspor",kondisi:"Jika WNA"},{dokumen:"FC Buku Nikah Orang Tua",kondisi:"Jika calon pengantin anak perempuan pertama"}], extraFields:[{type:"select",id:"fStatusKhusus",label:"Status Khusus (opsional)",options:["Tidak ada","Wali nikah bukan penduduk setempat","TNI / Polri","Cerai hidup","WNA","Anak perempuan pertama"],required:false}]},
+            {id:10, nama:"Permohonan Duplikat Surat Nikah", icon:"copy", color:"rose", deskripsi:"Duplikat surat nikah yang hilang atau rusak", syarat:["FC KTP & KK"], syaratKondisi:[{dokumen:"Surat Kehilangan dari Polres",kondisi:"Jika surat nikah hilang"},{dokumen:"Surat Nikah yang Rusak",kondisi:"Jika permohonan karena surat nikah lama rusak"}], extraFields:[{type:"select",id:"fAlasanDuplikat",label:"Alasan Permohonan Duplikat *",options:["Surat nikah hilang","Surat nikah rusak"],required:true}]},
+            {id:11, nama:"Permohonan Dispensasi Nikah", icon:"clock", color:"orange", deskripsi:"Pelaksanaan pernikahan kurang dari 10 hari kerja dari pendaftaran", syarat:["Berkas Nikah"], syaratKondisi:[], extraFields:[]},
+            {id:12, nama:"Pengantar Wali Nikah", icon:"user-check", color:"cyan", deskripsi:"Surat pengantar untuk wali nikah di luar Kalurahan Rejosari", syarat:["Berkas Nikah"], syaratKondisi:[{dokumen:"KK & KTP Calon Wali Nikah",kondisi:"Calon wali nikah akan menjadi wali di luar Kalurahan Rejosari"}], extraFields:[]},
+            {id:13, nama:"Keterangan Belum Pernah Menikah", icon:"user", color:"purple", deskripsi:"Surat keterangan belum pernah menikah", syarat:["KK & KTP"], syaratKondisi:[], extraFields:[]},
+            {id:14, nama:"Pengantar Perubahan Akta Nikah", icon:"file-signature", color:"fuchsia", deskripsi:"Surat pengantar untuk perubahan akta nikah", syarat:["KK & KTP","Akta Nikah","Akta Kelahiran","Putusan Pengadilan Agama"], syaratKondisi:[], extraFields:[]},
+            {id:15, nama:"Keterangan Beda Data", icon:"alert-triangle", color:"yellow", deskripsi:"Surat keterangan untuk perbedaan data antar dokumen", syarat:["KK & KTP","Dokumen yang Datanya Tidak Sama"], syaratKondisi:[], extraFields:[]},
+            {id:16, nama:"Pengantar Permohonan BPJS", icon:"shield-check", color:"emerald", deskripsi:"Surat pengantar untuk pengajuan BPJS Kesehatan", syarat:["KK & KTP","Foto Rumah (3 Titik)","Rekening Listrik","Keterangan Sakit dari Rumah Sakit"], syaratKondisi:[{dokumen:"FC Kartu BPJS yang Dimiliki",kondisi:"Jika dalam 1 KK ada yang sudah memiliki kartu BPJS"}], extraFields:[]},
+            {id:17, nama:"Surat Keterangan Tidak Mampu", icon:"file-text", color:"stone", deskripsi:"SKTM untuk keperluan bantuan atau keringanan biaya", syarat:["FC KK & KTP"], syaratKondisi:[], extraFields:[]},
+            {id:18, nama:"Surat Keterangan Usaha", icon:"briefcase", color:"sky", deskripsi:"SKU untuk keperluan pinjaman, administrasi bank, atau lainnya", syarat:["FC KK & KTP"], syaratKondisi:[], extraFields:[]},
+            {id:19, nama:"Pengantar Izin Keramaian", icon:"volume-2", color:"lime", deskripsi:"Surat pengantar untuk mengajukan izin keramaian", syarat:["FC KTP","Nomor Telepon Penanggungjawab Kegiatan"], syaratKondisi:[], extraFields:[{type:"text",id:"fNoPJ",label:"No. Telepon Penanggungjawab Kegiatan *",placeholder:"08xxxxxxxxxx",required:true}]}
+        ];
+
+        const CM = {blue:{bg:'bg-blue-50',text:'text-blue-700',selected:'bg-blue-900 text-white'},indigo:{bg:'bg-indigo-50',text:'text-indigo-700',selected:'bg-indigo-900 text-white'},violet:{bg:'bg-violet-50',text:'text-violet-700',selected:'bg-violet-900 text-white'},pink:{bg:'bg-pink-50',text:'text-pink-700',selected:'bg-pink-900 text-white'},teal:{bg:'bg-teal-50',text:'text-teal-700',selected:'bg-teal-900 text-white'},green:{bg:'bg-green-50',text:'text-green-700',selected:'bg-green-900 text-white'},slate:{bg:'bg-slate-100',text:'text-slate-700',selected:'bg-slate-800 text-white'},amber:{bg:'bg-amber-50',text:'text-amber-700',selected:'bg-amber-900 text-white'},red:{bg:'bg-red-50',text:'text-red-700',selected:'bg-red-900 text-white'},rose:{bg:'bg-rose-50',text:'text-rose-700',selected:'bg-rose-900 text-white'},orange:{bg:'bg-orange-50',text:'text-orange-700',selected:'bg-orange-900 text-white'},cyan:{bg:'bg-cyan-50',text:'text-cyan-700',selected:'bg-cyan-900 text-white'},purple:{bg:'bg-purple-50',text:'text-purple-700',selected:'bg-purple-900 text-white'},fuchsia:{bg:'bg-fuchsia-50',text:'text-fuchsia-700',selected:'bg-fuchsia-900 text-white'},yellow:{bg:'bg-yellow-50',text:'text-yellow-700',selected:'bg-yellow-900 text-white'},emerald:{bg:'bg-emerald-50',text:'text-emerald-700',selected:'bg-emerald-900 text-white'},stone:{bg:'bg-stone-100',text:'text-stone-700',selected:'bg-stone-800 text-white'},sky:{bg:'bg-sky-50',text:'text-sky-700',selected:'bg-sky-900 text-white'},lime:{bg:'bg-lime-50',text:'text-lime-700',selected:'bg-lime-900 text-white'}};
+
+        let selectedSurat = null;
+
+        function renderServiceGrid() {
+            const grid = document.getElementById('serviceGrid');
+            if (!grid) return;
+            grid.innerHTML = LAYANAN.map(s => {
+                const c = CM[s.color] || CM.blue;
+                return `<a href="#ajukan" class="group bg-white rounded-2xl border border-slate-100 p-5 hover:shadow-lg hover:border-slate-200 transition-all duration-300"><div class="w-11 h-11 ${c.bg} rounded-xl flex items-center justify-center mb-3 group-hover:scale-110 transition-transform"><i data-lucide="${s.icon}" class="w-5 h-5 ${c.text}"></i></div><h4 class="font-semibold text-sm text-slate-900 mb-1 leading-snug">${s.nama}</h4><p class="text-[11px] text-slate-400 leading-relaxed">${s.syarat.length} dokumen wajib</p></a>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function renderSuratOptions() {
+            const box = document.getElementById('suratOptions');
+            if (!box) return;
+            box.innerHTML = LAYANAN.map(s => {
+                const c = CM[s.color] || CM.blue;
+                return `<div onclick="selectSurat(${s.id})" id="suratOpt${s.id}" class="cursor-pointer rounded-xl border-2 border-slate-200 p-4 hover:border-slate-300 transition-all duration-200"><div class="flex items-start gap-3"><div class="w-9 h-9 ${c.bg} rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5"><i data-lucide="${s.icon}" class="w-4 h-4 ${c.text}"></i></div><div class="min-w-0"><p class="text-xs font-semibold text-slate-900 leading-snug">${s.nama}</p><p class="text-[10px] text-slate-400 mt-0.5">${s.syarat.length} dokumen wajib${s.syaratKondisi.length ? ' + ' + s.syaratKondisi.length + ' kondisional' : ''}</p></div></div></div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        window.selectSurat = function(id) {
+            selectedSurat = LAYANAN.find(s => s.id === id);
+            if (!selectedSurat) return;
+            document.querySelectorAll('#suratOptions > div').forEach(el => { el.classList.remove('border-blue-500','bg-blue-50/50','ring-2','ring-blue-500/20'); el.classList.add('border-slate-200'); });
+            const sel = document.getElementById('suratOpt'+id);
+            if (sel) { sel.classList.remove('border-slate-200'); sel.classList.add('border-blue-500','bg-blue-50/50','ring-2','ring-blue-500/20'); }
+            const detail = document.getElementById('suratDetail');
+            document.getElementById('suratDetailTitle').textContent = selectedSurat.nama;
+            document.getElementById('suratDetailDesc').textContent = selectedSurat.deskripsi;
+            let wajibHtml = `<p class="text-xs font-semibold text-blue-800 mb-1.5">Persyaratan Wajib:</p><ul class="space-y-1">`;
+            selectedSurat.syarat.forEach(s => { wajibHtml += `<li class="flex items-start gap-2 text-xs text-blue-700"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-blue-500 flex-shrink-0 mt-0.5"></i><span>${s}</span></li>`; });
+            wajibHtml += `</ul>`;
+            document.getElementById('syaratWajibBox').innerHTML = wajibHtml;
+            const kondisiBox = document.getElementById('syaratKondisiBox');
+            if (selectedSurat.syaratKondisi.length > 0) {
+                let kh = `<p class="text-xs font-semibold text-amber-800 mb-1.5">Persyaratan Kondisional:</p><ul class="space-y-1.5">`;
+                selectedSurat.syaratKondisi.forEach(s => { kh += `<li class="flex items-start gap-2 text-xs text-amber-700 bg-amber-100/60 rounded-lg p-2"><i data-lucide="info" class="w-3.5 h-3.5 text-amber-500 flex-shrink-0 mt-0.5"></i><div><span class="font-medium">${s.dokumen}</span><br><span class="text-amber-600 text-[10px]">→ ${s.kondisi}</span></div></li>`; });
+                kh += `</ul>`;
+                kondisiBox.innerHTML = kh; kondisiBox.classList.remove('hidden');
+            } else { kondisiBox.innerHTML = ''; kondisiBox.classList.add('hidden'); }
+            detail.classList.remove('hidden');
+            lucide.createIcons();
+            renderExtraFields(selectedSurat);
+        };
+
+        function renderExtraFields(surat) {
+            const box = document.getElementById('extraFieldsContainer');
+            if (!surat.extraFields || surat.extraFields.length === 0) { box.innerHTML = ''; box.classList.add('hidden'); return; }
+            let html = '<div class="space-y-4 pt-2 border-t border-slate-200 mt-2">';
+            surat.extraFields.forEach(f => {
+                if (f.type==='select') html += `<div><label class="block text-xs font-medium text-slate-600 mb-1">${f.label}</label><select id="${f.id}" ${f.required?'required':''} class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"><option value="">Pilih...</option>${f.options.map(o=>`<option>${o}</option>`).join('')}</select></div>`;
+                else if (f.type==='textarea') html += `<div><label class="block text-xs font-medium text-slate-600 mb-1">${f.label}</label><textarea id="${f.id}" rows="2" ${f.required?'required':''} placeholder="${f.placeholder||''}" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all resize-none"></textarea></div>`;
+                else html += `<div><label class="block text-xs font-medium text-slate-600 mb-1">${f.label}</label><input type="text" id="${f.id}" ${f.required?'required':''} placeholder="${f.placeholder||''}" class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"></div>`;
+            });
+            html += '</div>';
+            box.innerHTML = html; box.classList.remove('hidden');
+        }
+
+        function renderUploadReminder() {
+            const box = document.getElementById('uploadReminder');
+            if (!box || !selectedSurat) { if(box) box.innerHTML = '<p class="font-semibold text-amber-800 mb-1">📋 Pilih jenis pelayanan terlebih dahulu</p><p>Kembali ke langkah sebelumnya untuk memilih jenis pelayanan.</p>'; return; }
+            let html = `<p class="font-semibold text-amber-800 mb-2">📋 Berkas yang perlu diupload untuk <strong>${selectedSurat.nama}</strong>:</p><ol class="list-decimal list-inside space-y-0.5">`;
+            selectedSurat.syarat.forEach(s => { html += `<li>${s}</li>`; });
+            html += `</ol>`;
+            if (selectedSurat.syaratKondisi.length > 0) {
+                html += `<p class="font-semibold text-amber-800 mt-3 mb-1">Persyaratan kondisional (jika berlaku):</p><ul class="list-disc list-inside space-y-0.5">`;
+                selectedSurat.syaratKondisi.forEach(s => { html += `<li>${s.dokumen} <span class="text-amber-600">(${s.kondisi})</span></li>`; });
+                html += `</ul>`;
+            }
+            box.innerHTML = html;
+        }
+
+        const origGoStep = window.goStep;
+        window.goStep = function(step) {
+            if (step === 3 && !selectedSurat) { showToast('Pilih jenis pelayanan terlebih dahulu!','warning'); return; }
+            if (step === 3 && selectedSurat && selectedSurat.extraFields) { for (const f of selectedSurat.extraFields) { if (f.required) { const el = document.getElementById(f.id); if (el && !el.value.trim()) { showToast('Lengkapi semua field yang wajib diisi!','warning'); el.focus(); return; } } } }
+            if (step === 3) renderUploadReminder();
+            if (step === 4) buildReview();
+            if (origGoStep) { origGoStep(step); } else { for (let i=1;i<=4;i++) { const s = document.getElementById('formStep'+i); if(s) s.classList.toggle('hidden', i!==step); } updateStepIndicators(step); }
+        };
+
+        function updateStepIndicators(step) {
+            for (let i=1;i<=4;i++) {
+                const ind = document.getElementById('stepInd'+i); const line = document.getElementById('stepLine'+(i-1));
+                if(ind) { const c = ind.querySelector('div'); const l = ind.querySelector('span'); if(i<=step){c.className='w-8 h-8 rounded-full bg-blue-900 text-white text-xs font-bold flex items-center justify-center';if(l)l.className='text-xs font-medium text-blue-900 hidden sm:inline';}else{c.className='w-8 h-8 rounded-full bg-slate-200 text-slate-400 text-xs font-bold flex items-center justify-center';if(l)l.className='text-xs font-medium text-slate-400 hidden sm:inline';} }
+                if(line){line.className=i<step?'w-8 sm:w-16 h-0.5 bg-blue-900 mx-2 transition-colors':'w-8 sm:w-16 h-0.5 bg-slate-200 mx-2 transition-colors';}
+            }
+        }
+
+        function buildReview() {
+            const box = document.getElementById('reviewBox'); if (!box) return;
+            let html = '<div class="pb-3 border-b border-slate-100"><p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Data Pemohon</p>';
+            [{label:'NIK',id:'fNik'},{label:'No. KK',id:'fKk'},{label:'Nama',id:'fNama'},{label:'Tempat Lahir',id:'fTmplahir'},{label:'Tanggal Lahir',id:'fTgllahir'},{label:'Alamat',id:'fAlamat'},{label:'RT/RW',id:'fRt',suffix:' / ',id2:'fRw'},{label:'No. HP',id:'fHp'}].forEach(f=>{const v=f.id2?(gv(f.id)+' / '+gv(f.id2)):gv(f.id);if(v)html+=`<div class="flex justify-between text-xs py-1"><span class="text-slate-500">${f.label}</span><span class="text-slate-900 font-medium text-right max-w-[60%]">${v}</span></div>`;});
+            html += '</div>';
+            if (selectedSurat) {
+                html += '<div class="py-3 border-b border-slate-100"><p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Jenis Pelayanan</p>';
+                html += `<div class="flex justify-between text-xs py-1"><span class="text-slate-500">Layanan</span><span class="text-blue-700 font-semibold text-right max-w-[60%]">${selectedSurat.nama}</span></div>`;
+                if(selectedSurat.extraFields) selectedSurat.extraFields.forEach(f=>{const v=gv(f.id);if(v)html+=`<div class="flex justify-between text-xs py-1"><span class="text-slate-500">${f.label.replace(' *','')}</span><span class="text-slate-900 font-medium text-right max-w-[60%]">${v}</span></div>`;});
+                const ket=gv('fKet');if(ket)html+=`<div class="flex justify-between text-xs py-1"><span class="text-slate-500">Keterangan</span><span class="text-slate-900 font-medium text-right max-w-[60%]">${ket}</span></div>`;
+                html += '</div>';
+            }
+            const fi = document.querySelectorAll('#fileList > div');
+            if (fi.length > 0) { html += '<div class="pt-3"><p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Berkas Diupload ('+fi.length+' file)</p>'; fi.forEach(item=>{const n=item.querySelector('.file-name');if(n)html+=`<div class="text-xs text-slate-600 py-0.5 flex items-center gap-2"><i data-lucide="paperclip" class="w-3 h-3 text-slate-400"></i>${n.textContent}</div>`;}); html += '</div>'; }
+            box.innerHTML = html; lucide.createIcons();
+        }
+
+        function gv(id) { const el = document.getElementById(id); return el ? el.value.trim() : ''; }
+
+        window.showToast = window.showToast || function(msg, type) {
+            const box = document.getElementById('toastBox'); if(!box) return;
+            const colors = {success:'bg-green-600',error:'bg-red-600',warning:'bg-amber-500',info:'bg-blue-600'};
+            const icons = {success:'check-circle-2',error:'x-circle',warning:'alert-triangle',info:'info'};
+            const t = document.createElement('div');
+            t.className = `${colors[type]||colors.info} text-white text-sm px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 anim-fade min-w-[280px]`;
+            t.innerHTML = `<i data-lucide="${icons[type]||icons.info}" class="w-4 h-4 flex-shrink-0"></i><span>${msg}</span>`;
+            box.appendChild(t); lucide.createIcons();
+            setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(20px)';t.style.transition='all 0.3s';setTimeout(()=>t.remove(),300);},3500);
+        };
+
+        renderServiceGrid();
+        renderSuratOptions();
+        renderUploadReminder();
+    });
+    </script>
+</body>
+</html>
